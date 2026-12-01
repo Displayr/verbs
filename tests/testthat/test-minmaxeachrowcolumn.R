@@ -327,3 +327,11 @@ test_that("Warnings muffled", {
     expect_equal(MinEachColumn(input.array, warn = "Foo"), expected.vals[["MinEachColumn"]])
     expect_equal(MaxEachColumn(input.array, warn = "Foo"), expected.vals[["MaxEachColumn"]])
 })
+
+test_that("Empty input", {
+    empty <- matrix(numeric(0), nrow = 0, ncol = 1)
+    expect_equal(MinEachColumn(empty), NA)
+    expect_equal(MaxEachColumn(empty), NA)
+    expect_null(MinEachRow(empty))
+    expect_null(MaxEachRow(empty))
+})

@@ -294,3 +294,7 @@ test_that("Warnings muffled", {
     is.na(input.array) <- 1:3
     expect_equal(SumEachRow(input.array, warn = "Foo"), rowSums(input.array[, -1L]))
 })
+
+test_that("Empty input", {
+    expect_null(SumEachRow(matrix(numeric(0), nrow = 0, ncol = 1)))
+})

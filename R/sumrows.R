@@ -80,7 +80,7 @@ sumRows <- function(x, remove.missing)
             names(y) <- x.names
         }
         y
-    } else if (NCOL(x) == 1)
+    } else if (isSingleColumnOrEmpty(x))
     {
         if (is.data.frame(x))
             x
