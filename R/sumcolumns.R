@@ -84,9 +84,7 @@ sumColumns <- function(x,
 #' @noRd
 sumCols <- function(x, remove.missing = TRUE, remove.rows)
 {
-    # commonPreProcessing replaces zero-size input with NULL. Since R 4.4.0, NCOL(NULL) is 0,
-    # so check for NULL explicitly to reach baseSum.
-    if (is.null(x) || NCOL(x) == 1)
+    if (isSingleColumnOrEmpty(x))
     {
         y <- baseSum(x, remove.missing = remove.missing)
         if (isVariable(x) || IsQTable(x))

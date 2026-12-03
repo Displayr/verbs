@@ -228,6 +228,7 @@ test_that("A single R Output (e.g. a vanilla matrix or vector) selected", {
 
 test_that("NULL or entirely missing inputs handled correctly", {
     expect_true(is.nan(AverageEachRow(NULL)))
+    expect_equal(AverageEachRow(matrix(numeric(0), nrow = 0, ncol = 1)), numeric(0))
     expect_true(is.na(AverageEachRow(NA, remove.missing = TRUE)))
     expect_true(is.na(AverageEachRow(NA, remove.missing = FALSE)))
 })

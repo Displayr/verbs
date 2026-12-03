@@ -120,7 +120,7 @@ extremeColumns <- function(x,
 extremeCols <- function(x, function.name, remove.missing = TRUE, dims)
 {
     function.to.use <- ifelse(grepl("Max", function.name), max, min)
-    if (NCOL(x) == 1)
+    if (isSingleColumnOrEmpty(x))
     {
         y <- baseExtreme(x, fun = function.to.use, remove.missing = remove.missing)
         if (isVariable(x) || IsQTable(x))
@@ -250,7 +250,7 @@ extremeRows <- function(x, function.name, remove.missing)
             names(y) <- x.names
         }
         y
-    } else if (NCOL(x) == 1)
+    } else if (isSingleColumnOrEmpty(x))
     {
         if (is.data.frame(x))
             x

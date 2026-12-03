@@ -77,6 +77,11 @@ commonPreProcessing <- function(x, function.name)
     x
 }
 
+# commonPreProcessing replaces zero-size input with NULL, and NCOL(NULL) is 0,
+# so NULL needs its own check to take the single-column branch.
+#' @noRd
+isSingleColumnOrEmpty <- function(x) is.null(x) || NCOL(x) == 1L
+
 commonPostProcessing <- function(x,
                                  remove.missing = TRUE,
                                  remove.rows = c("NET", "SUM", "Total"),

@@ -165,3 +165,7 @@ test_that("Warnings muffled", {
     is.na(input.array) <- 1:3
     expect_equal(VarianceRows(input.array, warn = "Foo"), apply(input.array, 1L, var, na.rm = TRUE))
 })
+
+test_that("Empty input", {
+    expect_equal(VarianceEachRow(matrix(numeric(0), nrow = 0, ncol = 1)), numeric(0))
+})

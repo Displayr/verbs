@@ -106,7 +106,7 @@ computeVarianceRows <- function(x, remove.missing, sample)
         if (NCOL(y) == 1L)
             y <- setNames(as.vector(y), x.names)
         y
-    } else if (NCOL(x) == 1) {
+    } else if (isSingleColumnOrEmpty(x)) {
         output <- if (sample) rep(NA_real_, NROW(x)) else c(0, NA_real_)[is.na(x) + 1L]
         setNames(output, nm = x.names)
     } else
