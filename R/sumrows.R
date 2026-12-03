@@ -60,7 +60,8 @@ sumRowsInputs <- function(x,
         checkOppositeInfinitiesByRow(output, input, function.name)
         warnIfDataHasMissingValues(x, remove.missing = remove.missing)
     }
-    if (return.column.counts)
+    # sumRows returns NULL for empty input, and NULL can't hold an attribute.
+    if (return.column.counts && !is.null(output))
         attr(output, "n.sum") <- computeSingleInputSampleSizeByRows(input)
     output
 }

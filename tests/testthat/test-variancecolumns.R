@@ -236,3 +236,9 @@ test_that("Warnings muffled", {
     is.na(input.array) <- seq(from = 1, to = 12, by = 3)
     expect_equal(VarianceColumns(input.array, warn = "Foo"), apply(input.array, 2L, var, na.rm = TRUE))
 })
+
+test_that("Empty input", {
+    empty <- matrix(numeric(0), nrow = 0, ncol = 1)
+    expect_identical(VarianceEachColumn(empty), NA_real_)
+    expect_identical(StandardDeviationEachColumn(empty), NA_real_)
+})

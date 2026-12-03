@@ -99,6 +99,9 @@ varianceColumns <- function(x,
                                         return.total.element.weights = return.total.element.weights,
                                         warn = warn,
                                         function.name = function.name)
+    # commonPreProcessing replaces empty input with NULL. Return NA, as the other column functions do.
+    if (is.null(input[[1L]]))
+        return(NA_real_)
     input <- coerceToVectorTo1dArrayIfNecessary(input)[[1L]]
     output <- varianceCols(input, sample = sample,
                            weights = if (IsQTable(input)) NULL else weights,
