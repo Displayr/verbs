@@ -63,11 +63,15 @@ processArgumentsForCounting <- function(x,
 }
 
 
+hasNoData <- function(x)
+{
+    prod(DIM(x)) == 0
+}
+
 #' @noRd
 commonPreProcessing <- function(x, function.name)
 {
-    x <- Filter(Negate(is.null), x)
-    x <- Filter(function(x) prod(DIM(x)), x)
+    x <- Filter(Negate(hasNoData), x)
     if (length(x) == 0)
         return(list(NULL))
     x <- removeCharacterStatisticsFromQTables(x)
