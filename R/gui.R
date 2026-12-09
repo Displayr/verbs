@@ -195,19 +195,24 @@ expressionAsName <- function(expression)
 }
 
 #' @title Stop When a Filter Excludes Every Case
-#' @description Throws an error for the user when a filter is given and it keeps no cases.
+#' @description Throws an error for the user when a filter is given, it keeps no cases,
+#'   and the calculation would apply it to \code{x}. The calculations don't apply a filter
+#'   to a Q Table, so a filter never stops a calculation on one.
+#' @param x The input to the calculation.
 #' @param subset A logical vector with one element per case, or \code{NULL} when there is
 #'   no filter.
 #' @param calculation.name The name of the calculation, which starts the error message.
-#' @return \code{NULL}, invisibly, when there is no filter or it keeps at least one case.
+#' @return \code{NULL}, invisibly, when there is no filter, it keeps at least one case,
+#'   or \code{x} is a Q Table.
 #' @examples
-#' StopIfFilterExcludesEveryCase(c(TRUE, FALSE), calculation.name = "Sum Each Column")
-#' try(StopIfFilterExcludesEveryCase(c(FALSE, FALSE), calculation.name = "Sum Each Column"))
+#' x <- matrix(1:4, nrow = 2)
+#' StopIfFilterExcludesEveryCase(x, c(TRUE, FALSE), calculation.name = "Sum Each Column")
+#' try(StopIfFilterExcludesEveryCase(x, c(FALSE, FALSE), calculation.name = "Sum Each Column"))
 #' @importFrom flipU StopForUserError
 #' @export
-StopIfFilterExcludesEveryCase <- function(subset, calculation.name)
+StopIfFilterExcludesEveryCase <- function(x, subset, calculation.name)
 {
-    if (is.null(subset) || any(subset, na.rm = TRUE))
+    if (is.null(subset) || any(subset, na.rm = TRUE) || subsetAndWeightsIgnored(list(x)))
         return(invisible(NULL))
     StopForUserError(sprintf("%s can't be calculated because its filter excludes every case. Please change the filter.",
                              calculation.name))

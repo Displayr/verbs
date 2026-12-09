@@ -210,12 +210,22 @@ test_that("StopIfNoData names the first input that has no data", {
 })
 
 test_that("StopIfFilterExcludesEveryCase errors only when a filter keeps no cases", {
-    expect_null(StopIfFilterExcludesEveryCase(NULL, calculation.name = "Sum Each Column"))
-    expect_null(StopIfFilterExcludesEveryCase(c(FALSE, TRUE, NA), calculation.name = "Sum Each Column"))
+    x <- matrix(1:6, nrow = 3)
+    expect_null(StopIfFilterExcludesEveryCase(x, NULL, calculation.name = "Sum Each Column"))
+    expect_null(StopIfFilterExcludesEveryCase(x, c(FALSE, TRUE, NA), calculation.name = "Sum Each Column"))
     expected.message <- paste0("Minimum Each Column can't be calculated because its filter excludes every case. ",
                                "Please change the filter.")
-    expect_error(StopIfFilterExcludesEveryCase(c(FALSE, FALSE), calculation.name = "Minimum Each Column"),
+    expect_error(StopIfFilterExcludesEveryCase(x, c(FALSE, FALSE, FALSE), calculation.name = "Minimum Each Column"),
                  expected.message, fixed = TRUE, class = "UserError")
-    expect_error(StopIfFilterExcludesEveryCase(c(FALSE, NA), calculation.name = "Minimum Each Column"),
+    expect_error(StopIfFilterExcludesEveryCase(x, c(FALSE, NA, FALSE), calculation.name = "Minimum Each Column"),
                  expected.message, fixed = TRUE, class = "UserError")
+})
+
+test_that("StopIfFilterExcludesEveryCase allows a Q Table, which the calculations don't filter", {
+    load("table2D.Percentage.rda")
+    excludes.every.case <- rep(FALSE, NROW(table2D.Percentage))
+    expect_warning(SumEachColumn(table2D.Percentage, subset = excludes.every.case, warn = TRUE),
+                   "unable to apply a filter")
+    expect_null(StopIfFilterExcludesEveryCase(table2D.Percentage, excludes.every.case,
+                                              calculation.name = "Sum Each Column"))
 })

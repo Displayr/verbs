@@ -4,21 +4,27 @@
 \alias{StopIfFilterExcludesEveryCase}
 \title{Stop When a Filter Excludes Every Case}
 \usage{
-StopIfFilterExcludesEveryCase(subset, calculation.name)
+StopIfFilterExcludesEveryCase(x, subset, calculation.name)
 }
 \arguments{
+\item{x}{The input to the calculation.}
+
 \item{subset}{A logical vector with one element per case, or \code{NULL} when there is
 no filter.}
 
 \item{calculation.name}{The name of the calculation, which starts the error message.}
 }
 \value{
-\code{NULL}, invisibly, when there is no filter or it keeps at least one case.
+\code{NULL}, invisibly, when there is no filter, it keeps at least one case,
+  or \code{x} is a Q Table.
 }
 \description{
-Throws an error for the user when a filter is given and it keeps no cases.
+Throws an error for the user when a filter is given, it keeps no cases,
+  and the calculation would apply it to \code{x}. The calculations don't apply a filter
+  to a Q Table, so a filter never stops a calculation on one.
 }
 \examples{
-StopIfFilterExcludesEveryCase(c(TRUE, FALSE), calculation.name = "Sum Each Column")
-try(StopIfFilterExcludesEveryCase(c(FALSE, FALSE), calculation.name = "Sum Each Column"))
+x <- matrix(1:4, nrow = 2)
+StopIfFilterExcludesEveryCase(x, c(TRUE, FALSE), calculation.name = "Sum Each Column")
+try(StopIfFilterExcludesEveryCase(x, c(FALSE, FALSE), calculation.name = "Sum Each Column"))
 }
