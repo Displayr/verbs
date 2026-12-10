@@ -153,3 +153,67 @@ deduceAllLevels <- function(input)
         return(Reduce(union, lapply(input, deduceAllLevels)))
     levels(input)
 }
+
+#' @title Stop When an Input Has No Data
+#' @description Throws an error for the user when any of the inputs has no data,
+#'   meaning it is \code{NULL}, has length zero, or has a dimension of length zero
+#'   (for example, a table whose filter keeps no cases). The error names the first
+#'   empty input as it is written in the call, in double quotes.
+#' @param ... The inputs to check.
+#' @param calculation.name The name of the calculation, which starts the error message.
+#' @param role An optional name for the input's role in the calculation, such as
+#'   \code{"numerator"}. When it is given, the message names the role and asks for a
+#'   different one.
+#' @return \code{NULL}, invisibly, when every input has data.
+#' @examples
+#' x <- matrix(1:4, nrow = 2)
+#' StopIfNoData(x, calculation.name = "Sum Each Row")
+#' y <- x[0, , drop = FALSE]
+#' try(StopIfNoData(y, calculation.name = "Sum Each Row"))
+#' @importFrom flipU StopForUserError
+#' @export
+StopIfNoData <- function(..., calculation.name, role = NULL)
+{
+    is.empty <- vapply(list(...), hasNoData, logical(1L))
+    if (!any(is.empty))
+        return(invisible(NULL))
+    input.expression <- substitute(list(...))[[which.max(is.empty) + 1L]]
+    input.name <- paste0('"', expressionAsName(input.expression), '"')
+    msg <- if (!is.null(role))
+        sprintf("%s can't be calculated because its %s, %s, has no data. Please check that %s contains data, or choose a different %s.",
+                calculation.name, role, input.name, input.name, role)
+    else
+        sprintf("%s can't be calculated because %s has no data. Please check that %s contains data, or %s.",
+                calculation.name, input.name, input.name,
+                if (length(is.empty) > 1L) "remove it from the inputs" else "choose a different input")
+    StopForUserError(msg)
+}
+
+expressionAsName <- function(expression)
+{
+    if (is.name(expression)) as.character(expression) else deparse1(expression)
+}
+
+#' @title Stop When a Filter Excludes Every Case
+#' @description Throws an error for the user when a filter is given, it keeps no cases,
+#'   and the calculation would apply it to \code{x}. The calculations don't apply a filter
+#'   to a Q Table, so a filter never stops a calculation on one.
+#' @param x The input to the calculation.
+#' @param subset A logical vector with one element per case, or \code{NULL} when there is
+#'   no filter.
+#' @param calculation.name The name of the calculation, which starts the error message.
+#' @return \code{NULL}, invisibly, when there is no filter, it keeps at least one case,
+#'   or \code{x} is a Q Table.
+#' @examples
+#' x <- matrix(1:4, nrow = 2)
+#' StopIfFilterExcludesEveryCase(x, c(TRUE, FALSE), calculation.name = "Sum Each Column")
+#' try(StopIfFilterExcludesEveryCase(x, c(FALSE, FALSE), calculation.name = "Sum Each Column"))
+#' @importFrom flipU StopForUserError
+#' @export
+StopIfFilterExcludesEveryCase <- function(x, subset, calculation.name)
+{
+    if (is.null(subset) || any(subset, na.rm = TRUE) || subsetAndWeightsIgnored(list(x)))
+        return(invisible(NULL))
+    StopForUserError(sprintf("%s can't be calculated because its filter excludes every case. Please change the filter.",
+                             calculation.name))
+}

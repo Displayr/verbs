@@ -63,11 +63,15 @@ processArgumentsForCounting <- function(x,
 }
 
 
+hasNoData <- function(x)
+{
+    prod(DIM(x)) == 0
+}
+
 #' @noRd
 commonPreProcessing <- function(x, function.name)
 {
-    x <- Filter(Negate(is.null), x)
-    x <- Filter(function(x) prod(DIM(x)), x)
+    x <- Filter(Negate(hasNoData), x)
     if (length(x) == 0)
         return(list(NULL))
     x <- removeCharacterStatisticsFromQTables(x)
@@ -607,7 +611,7 @@ subsetAndWeightIfNecessary <- function(x, subset = NULL, weights = NULL,
         action.used <- paste0(c("a filter", "weights")[c(subset.required, weighting.required)], collapse = " or ")
         warnSubsetOrWeightsNotApplicable(action.used, qtables.used, function.name)
     }
-    if (all(qtables.used))
+    if (subsetAndWeightsIgnored(x))
         return(x)
     n.rows <- vapply(x, NROW, integer(1))
     if (!all(n.rows == n.rows[1]))
@@ -644,6 +648,15 @@ subsetAndWeightIfNecessary <- function(x, subset = NULL, weights = NULL,
         }
     }
     x
+}
+
+#' Filters and weights need the original variable data, so they aren't applied
+#' when every input is a Q Table.
+#' @importFrom flipU IsQTable
+#' @noRd
+subsetAndWeightsIgnored <- function(x)
+{
+    all(vapply(x, IsQTable, logical(1L)))
 }
 
 warnSubsetOrWeightsNotApplicable <- function(action.used, tables.used, function.name)

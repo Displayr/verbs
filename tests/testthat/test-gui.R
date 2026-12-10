@@ -176,3 +176,56 @@ test_that("DS-3679 Missing row and column span attributes handled", {
     expect_equal(CountEachColumn(table1D.Average),
                  CountEachColumn(test.table.without.span.attributes))
 })
+
+test_that("StopIfNoData names the first input that has no data", {
+    full.table <- matrix(1:4, nrow = 2, dimnames = list(c("a", "b"), c("c", "d")))
+    no.rows <- full.table[0, , drop = FALSE]
+    no.columns <- full.table[, 0, drop = FALSE]
+    filtered.table <- structure(numeric(0), dim = 0L)
+    no.rows.data.frame <- data.frame(x = numeric(0))
+    nothing <- NULL
+    expect_null(StopIfNoData(full.table, calculation.name = "Sum Each Row"))
+    expect_null(StopIfNoData(full.table, 1:3, "e", data.frame(x = 1:2), array(1:8, dim = c(2, 2, 2)),
+                             calculation.name = "Sum"))
+    for (empty.input in list(no.rows, no.columns, filtered.table, no.rows.data.frame, nothing, numeric(0)))
+        expect_error(StopIfNoData(empty.input, calculation.name = "Sum Each Row"),
+                     class = "UserError")
+    expect_error(StopIfNoData(no.rows, calculation.name = "Minimum Each Row"),
+                 paste0("Minimum Each Row can't be calculated because \"no.rows\" has no data. ",
+                        "Please check that \"no.rows\" contains data, or choose a different input."),
+                 fixed = TRUE)
+    expect_error(StopIfNoData(full.table, filtered.table, no.rows, calculation.name = "Sum"),
+                 paste0("Sum can't be calculated because \"filtered.table\" has no data. ",
+                        "Please check that \"filtered.table\" contains data, or remove it from the inputs."),
+                 fixed = TRUE)
+    expect_error(StopIfNoData(no.columns, calculation.name = "Divide", role = "numerator"),
+                 paste0("Divide can't be calculated because its numerator, \"no.columns\", has no data. ",
+                        "Please check that \"no.columns\" contains data, or choose a different numerator."),
+                 fixed = TRUE)
+    `empty table` <- numeric(0)
+    expect_error(StopIfNoData(`empty table`, calculation.name = "Sum"),
+                 "\"empty table\" has no data", fixed = TRUE)
+    expect_error(StopIfNoData(full.table[0, ], calculation.name = "Sum"),
+                 "\"full.table[0, ]\" has no data", fixed = TRUE)
+})
+
+test_that("StopIfFilterExcludesEveryCase errors only when a filter keeps no cases", {
+    x <- matrix(1:6, nrow = 3)
+    expect_null(StopIfFilterExcludesEveryCase(x, NULL, calculation.name = "Sum Each Column"))
+    expect_null(StopIfFilterExcludesEveryCase(x, c(FALSE, TRUE, NA), calculation.name = "Sum Each Column"))
+    expected.message <- paste0("Minimum Each Column can't be calculated because its filter excludes every case. ",
+                               "Please change the filter.")
+    expect_error(StopIfFilterExcludesEveryCase(x, c(FALSE, FALSE, FALSE), calculation.name = "Minimum Each Column"),
+                 expected.message, fixed = TRUE, class = "UserError")
+    expect_error(StopIfFilterExcludesEveryCase(x, c(FALSE, NA, FALSE), calculation.name = "Minimum Each Column"),
+                 expected.message, fixed = TRUE, class = "UserError")
+})
+
+test_that("StopIfFilterExcludesEveryCase allows a Q Table, which the calculations don't filter", {
+    load("table2D.Percentage.rda")
+    excludes.every.case <- rep(FALSE, NROW(table2D.Percentage))
+    expect_warning(SumEachColumn(table2D.Percentage, subset = excludes.every.case, warn = TRUE),
+                   "unable to apply a filter")
+    expect_null(StopIfFilterExcludesEveryCase(table2D.Percentage, excludes.every.case,
+                                              calculation.name = "Sum Each Column"))
+})
