@@ -9,24 +9,29 @@ StopIfNoData(..., calculation.name, role = NULL)
 \arguments{
 \item{...}{The inputs to check.}
 
-\item{calculation.name}{The name of the calculation, which starts the error message.}
+\item{calculation.name}{The name of the calculation, which starts the message.}
 
 \item{role}{An optional name for the input's role in the calculation, such as
 \code{"numerator"}. When it is given, the message names the role and asks for a
 different one.}
 }
 \value{
-\code{NULL}, invisibly, when every input has data.
+\code{NULL}, invisibly, unless it stops.
 }
 \description{
-Throws an error for the user when any of the inputs has no data,
-  meaning it is \code{NULL}, has length zero, or has a dimension of length zero
-  (for example, a table whose filter keeps no cases). The error names the first
-  empty input as it is written in the call, in double quotes.
+Throws an error for the user when the inputs have no data. An input
+  has no data when it is \code{NULL}, has length zero, or has a dimension of length
+  zero (for example, a table whose filter keeps no cases). Given one input, it stops
+  when that input has no data. Given several, it stops only when none of them has
+  data, since the calculations leave out an input with no data and calculate from
+  the rest; when only some have none, it warns instead, naming them. Inputs are
+  named as they are written in the call, in double quotes.
 }
 \examples{
 x <- matrix(1:4, nrow = 2)
 StopIfNoData(x, calculation.name = "Sum Each Row")
 y <- x[0, , drop = FALSE]
 try(StopIfNoData(y, calculation.name = "Sum Each Row"))
+StopIfNoData(x, y, calculation.name = "Sum")
+try(StopIfNoData(y, NULL, calculation.name = "Sum"))
 }

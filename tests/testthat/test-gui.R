@@ -177,7 +177,7 @@ test_that("DS-3679 Missing row and column span attributes handled", {
                  CountEachColumn(test.table.without.span.attributes))
 })
 
-test_that("StopIfNoData names the first input that has no data", {
+test_that("StopIfNoData stops only when no input has data, and names the empty inputs", {
     full.table <- matrix(1:4, nrow = 2, dimnames = list(c("a", "b"), c("c", "d")))
     no.rows <- full.table[0, , drop = FALSE]
     no.columns <- full.table[, 0, drop = FALSE]
@@ -194,9 +194,14 @@ test_that("StopIfNoData names the first input that has no data", {
                  paste0("Minimum Each Row can't be calculated because \"no.rows\" has no data. ",
                         "Please check that \"no.rows\" contains data, or choose a different input."),
                  fixed = TRUE)
-    expect_error(StopIfNoData(full.table, filtered.table, no.rows, calculation.name = "Sum"),
-                 paste0("Sum can't be calculated because \"filtered.table\" has no data. ",
-                        "Please check that \"filtered.table\" contains data, or remove it from the inputs."),
+    expect_warning(expect_null(StopIfNoData(full.table, filtered.table, no.rows, calculation.name = "Sum")),
+                   "Sum was calculated without \"filtered.table\" and \"no.rows\", which have no data.",
+                   fixed = TRUE)
+    expect_warning(StopIfNoData(nothing, full.table, calculation.name = "Average"),
+                   "Average was calculated without \"nothing\", which has no data.", fixed = TRUE)
+    expect_error(StopIfNoData(filtered.table, no.rows, nothing, calculation.name = "Sum"),
+                 paste0("Sum can't be calculated because its inputs, \"filtered.table\", \"no.rows\" and ",
+                        "\"nothing\", have no data. Please check that they contain data."),
                  fixed = TRUE)
     expect_error(StopIfNoData(no.columns, calculation.name = "Divide", role = "numerator"),
                  paste0("Divide can't be calculated because its numerator, \"no.columns\", has no data. ",
